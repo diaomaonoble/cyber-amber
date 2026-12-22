@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>微信公众号琥珀 · 作者中心</title>
+<style id="amberBase">
+html,body{margin:0;padding:0}
+#amberShell{position:fixed;left:10px;bottom:12px;z-index:2147483647;display:flex;gap:8px;
+ font:12px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+#amberShell a,#amberShell button{border:1px solid #dcdfe4;background:#fff;color:#3b4252;border-radius:16px;
+ padding:5px 12px;text-decoration:none;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.10);font:inherit}
+#amberShell a:hover,#amberShell button:hover{background:#f3f5f8}
+#amberPanel{position:fixed;left:10px;bottom:60px;width:min(460px,90vw);max-height:70vh;overflow:auto;z-index:2147483646;
+ background:#fff;color:#333;border:1px solid #e3e6ea;border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.14);
+ padding:14px 16px;font:12.5px/1.85 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;display:none}
+#amberPanel.on{display:block}
+#amberLoading{position:fixed;inset:0;background:#fff;display:flex;align-items:center;justify-content:center;
+ color:#888;font:14px -apple-system,"Segoe UI",sans-serif;z-index:2147483600}
+</style>
+<style id="amberPageCss"></style>
+</head><body>
+<div id="amberRoot"></div>
+<div id="amberShell">
+  <button onclick="document.getElementById('amberPanel').classList.toggle('on')">i 档案</button>
+  <a href="#/index" data-page="index">⌂ 作者主页</a>
+</div>
+<div id="amberPanel"><div id="amberPanelBody">__PANEL__</div></div>
+<div id="amberLoading">正在装订琥珀…</div>
+<script id="amberData" type="application/json">__DATA__</script>
+<script>
+var D = JSON.parse(document.getElementById('amberData').textContent);
+var IMG = D.img, CSS = D.css, PAGES = D.pages;
+function render(key, push){
+  var p = PAGES[key] || PAGES['index']; if(!p) return;
+  document.getElementById('amberPageCss').textContent = (p.css||[]).map(function(id){return CSS[id]||'';}).join('\n');
+  document.body.className = p.bodyClass || '';
+  document.getElementById('amberRoot').innerHTML = p.html.replace(/@IMG:([0-9a-f]+)@/g, function(m,id){ return IMG[id] || ''; });
+  document.title = p.title || document.title;
+  if (push !== false) { if (('#' + '/' + key) !== location.hash) location.hash = '#/' + key; }
+  window.scrollTo(0, 0);
+}
+document.addEventListener('click', function(e){
+  var el = e.target.closest ? e.target.closest('[data-page]') : null;
+  if (!el) return;
+  var key = el.getAttribute('data-page');
+  if (!key || !PAGES[key]) return;
+  e.preventDefault(); render(key); return false;
+});
+document.addEventListener('click', function(e){
+  var sw = e.target.closest ? e.target.closest('[data-amber-sort]') : null;
+  if (!sw) return;
+  e.preventDefault();
+  var ul = document.querySelector('#amberRoot ul.album__list');
+  if (!ul) return;
+  var next = (sw.getAttribute('data-amber-sort') === 'desc') ? 'asc' : 'desc';
+  sw.setAttribute('data-amber-sort', next);
+  var lis = [].slice.call(ul.children).filter(function(x){ return x.hasAttribute('data-amber-date'); });
+  lis.sort(function(a,b){
+    var x = a.getAttribute('data-amber-date') || '', y = b.getAttribute('data-amber-date') || '';
+    if (!x && !y) return 0;
+    if (!x) return 1;
+    if (!y) return -1;
+    return next === 'desc' ? (x < y ? 1 : x > y ? -1 : 0) : (x < y ? -1 : x > y ? 1 : 0);
+  });
+  lis.forEach(function(li){ ul.appendChild(li); });
+  var pos = document.querySelector('#amberRoot .js_positive_order');
+  var neg = document.querySelector('#amberRoot .js_negative_order');
+  if (pos && neg) {
+    pos.style.display = (next === 'asc') ? '' : 'none';
+    neg.style.display = (next === 'asc') ? 'none' : '';
+  }
+});
+window.addEventListener('hashchange', function(){
+  var key = location.hash.replace(/^#\//, '') || 'index';
+  render(key, false);
+});
+(function(){
+  var key = location.hash.replace(/^#\//, '') || 'index';
+  render(key, false);
+  var l = document.getElementById('amberLoading'); if (l) l.parentNode.removeChild(l);
+})();
+</script>
+</body></html>
