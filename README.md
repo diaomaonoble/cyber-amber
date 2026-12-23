@@ -56,5 +56,10 @@ See **Scenario 3** in [PROMPTS_FOR_AI.md](./PROMPTS_FOR_AI.md) — give your AI 
 - Only archives content legitimately viewable in your own browser; never bypasses paywalls, login walls, or deleted/hidden comments, and never sends likes/comments/follows.
 - **Never share the temporary `work/` folder**; share only the verified final HTML or `*_share.zip` after review.
 
+## ⭐ 支持与交流
+
+如果这个工具帮你省下了时间，欢迎顺手点一下右上角的 **⭐ Star** 收藏防走丢，也让更多有需要的朋友看到！  
+遇到问题或有改进想法，欢迎直接提 [Issue](https://github.com/diaomaonoble/cyber-amber/issues) 或 PR。
+
 ## License
 MIT
